@@ -1279,7 +1279,7 @@ else:
     <field name="code"><![CDATA[if record.id: 
   po_lines=[]
   
-  purch_line = env['purchase.order.line'].search([('partner_id', '=', record.supplier_id.id),('pr_type', '=', 'Import'),('delivery_term', '=', record.delivery_term.id),('state', '=', 'purchase'),('Studio_Deliver_Remainder', '>', 0.00),('billing_status', '!=', 'invoiced')])
+  purch_line = env['purchase.order.line'].search([('partner_id', '=', record.supplier_id.id),('pr_type', '=', 'Import'),('delivery_term', '=', record.delivery_term.id),('state', '=', 'purchase'),('deliver_remainder', '>', 0.00),('billing_status', '!=', 'invoiced')])
   if purch_line:
     for validate_lines in purch_line:
       con_remainder = 0
