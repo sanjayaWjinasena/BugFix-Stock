@@ -44,9 +44,9 @@ class XConsignmentLine(models.Model):
     invoice_qty = fields.Float(string="Invoice Qty.")
     many2many_field_ZvmKu = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_many2many_field_ZvmKu_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_many2many_field_zvmku_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_tax_ex_cd_ids",
     )
     order_remainder = fields.Float(string="Consignment Remainder", readonly=True)
@@ -73,96 +73,96 @@ class XConsignmentLine(models.Model):
     tot_charge_cd = fields.Float()
     tot_charge_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_charge_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_charge_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_charge_cd_ids",
     )
     tot_charge_ex = fields.Float()
     tot_charge_ex_cd = fields.Float()
     tot_charge_ex_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_charge_ex_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_charge_ex_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_charge_ex_cd_ids",
     )
     tot_charge_ex_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_charge_ex_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_charge_ex_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_charge_ex_ids",
     )
     tot_charge_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_charge_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_charge_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_charge_ids",
     )
     tot_duty = fields.Float()
     tot_duty_cd = fields.Float()
     tot_duty_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_duty_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_duty_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_duty_cd_ids",
     )
     tot_duty_ex = fields.Float()
     tot_duty_ex_cd = fields.Float()
     tot_duty_ex_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_duty_ex_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_duty_ex_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_duty_ex_cd_ids",
     )
     tot_duty_ex_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_duty_ex_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_duty_ex_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_duty_ex_ids",
     )
     tot_duty_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_duty_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_duty_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_duty_ids",
     )
     tot_tax = fields.Float()
     tot_tax_cd = fields.Float()
     tot_tax_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_tax_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_tax_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_tax_cd_ids",
     )
     tot_tax_ex = fields.Float()
     tot_tax_ex_cd = fields.Float()
     tot_tax_ex_cd_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_tax_ex_cd_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_tax_ex_cd_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_tax_ex_cd_ids",
     )
     tot_tax_ex_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_tax_ex_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_tax_ex_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_tax_ex_ids",
     )
     tot_tax_ids = fields.Many2many(
         "misc_charge_codes",
-        "x_consignment_line_x_studio_tot_tax_ids_rel",
-        "x_id",
-        "x_misc_charge_codes_id",
+        "consignment_line_tot_tax_ids_rel",
+        "consignment_line_id",
+        "misc_charge_codes_id",
         string="tot_tax_ids",
     )
     unit_price = fields.Float()

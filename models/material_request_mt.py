@@ -11,10 +11,10 @@ class XMaterialRequestMt(models.Model):
 
     color = fields.Integer()
     name = fields.Char(string="Description", required=True)
-    accounting_company_id = fields.Many2one("res.company", string="Company")
+    accounting_company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
     created_by = fields.Char(string="Created by")
     created_on = fields.Char(string="Created on")
-    accounting_currency_id = fields.Many2one("res.currency", string="Currency")
+    accounting_currency_id = fields.Many2one("res.currency", string="Currency", default=lambda self: self.env.company.currency_id)
     date = fields.Date()
     date_start = fields.Datetime(string="Start Date")
     date_stop = fields.Datetime(string="End Date")
@@ -36,13 +36,13 @@ class XMaterialRequestMt(models.Model):
     requested_by = fields.Char()
     requested_date = fields.Char()
     sequence = fields.Integer()
-    stage_id = fields.Many2one("material_request_mt_stage", required=True)
+    stage_id = fields.Many2one("material_request_mt_stage", required=True, default=lambda self: self.env["material_request_mt_stage"].search([], order="sequence, id", limit=1))
     status = fields.Char()
     tag_ids = fields.Many2many(
         "material_request_mt_tag",
-        relation="x_material_request_mt_x_material_request_mt_tag_rel",
-        column1="x_material_request_mt_id",
-        column2="x_material_request_mt_tag_id",
+        relation="material_request_mt_tag_ids_rel",
+        column1="material_request_mt_id",
+        column2="material_request_mt_tag_id",
         string="Tags",
     )
     user_id = fields.Many2one("res.users", string="Responsible")

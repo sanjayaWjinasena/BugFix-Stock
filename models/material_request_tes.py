@@ -11,8 +11,8 @@ class XMaterialRequestTes(models.Model):
 
     color = fields.Integer()
     name = fields.Char(string="Description", required=True)
-    accounting_company_id = fields.Many2one("res.company", string="Company")
-    accounting_currency_id = fields.Many2one("res.currency", string="Currency")
+    accounting_company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
+    accounting_currency_id = fields.Many2one("res.currency", string="Currency", default=lambda self: self.env.company.currency_id)
     date = fields.Date()
     date_start = fields.Datetime(string="Start Date")
     date_stop = fields.Datetime(string="End Date")
@@ -46,11 +46,11 @@ class XMaterialRequestTesGap(models.Model):
     # STRIPPED material_request_tes_line_ids_661d3: O2M inverse lives in another repo
     # (load-order risk)
     name = fields.Char(string="Description", required=True)
-    stage_id = fields.Many2one(comodel_name="material_request_tes_stage", required=True)
+    stage_id = fields.Many2one(comodel_name="material_request_tes_stage", required=True, default=lambda self: self.env["material_request_tes_stage"].search([], order="sequence, id", limit=1))
     tag_ids = fields.Many2many(
         comodel_name="material_request_tes_tag",
-        relation="x_material_request_tes_x_material_request_tes_tag_rel",
-        column1="x_material_request_tes_id",
-        column2="x_material_request_tes_tag_id",
+        relation="material_request_tes_tag_ids_rel",
+        column1="material_request_tes_id",
+        column2="material_request_tes_tag_id",
         string="Tags",
     )
