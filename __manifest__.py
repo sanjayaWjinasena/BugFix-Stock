@@ -2,7 +2,7 @@
     # upgrade-testing branch: data files below are commented out - this branch installs
     # functions only, no data is seeded.
     "name": "Jinasena : Module : Inventory",
-    "version": "17.0.0.0.139",
+    "version": "17.0.0.0.140",
     "summary": "Studio-to-Python port for BugFix-Stock",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",
     "category": "Inventory",
@@ -360,6 +360,8 @@
         "views/stock_landed_cost_views.xml",
         "views/stock_return_picking_views.xml",
         "views/temp_con_consolidate_views.xml",
+        "views/product_template_tracking_column.xml",
+        "views/stock_picking_type_overview_menu.xml",
         "views/bugfix_stock_menus.xml",
         # Not loaded on this branch:
         # 'data/ir_filters_data.xml',  # upgrade-testing: data, not shipped
@@ -367,6 +369,11 @@
         # '_disabled/views/stock_picking_hide_dev_extras.xml',
         # '_disabled/views/stock_picking_hide_dev_extras.xml' moved up to load before
     ],
+    "assets": {
+        "web.assets_backend": [
+            "BugFix-Stock/static/src/scss/picking_type_overview_menu.scss",
+        ],
+    },
     "post_init_hook": "post_init_hook",
     "application": True,
 }

@@ -17,7 +17,15 @@ class StockPicking(models.Model):
     created_from_material_request_no = fields.Many2one(
         "material_request", string="Created from Material Request No"
     )
-    custom_clearance_no = fields.Char(readonly=True)
+    # Bug sheet Imports row 28: related to the consignment (stored, readonly) as on
+    # Clear-DB/KG; the port had dropped related=, so receipts never showed the
+    # consignment's Custom Clearance No.
+    custom_clearance_no = fields.Char(
+        string="Custom Clearance No",
+        related="consignment_no.custom_clearance_no",
+        store=True,
+        readonly=True,
+    )
     factory_repair = fields.Boolean()
     fsm_task_done = fields.Boolean(string="FSM Task Done", readonly=True, store=False)
     fully_paid_so = fields.Boolean(string="Fully Paid SO", readonly=True, store=False)
@@ -115,6 +123,20 @@ class StockPicking(models.Model):
     created_from_transfer__account_move_count = fields.Integer(
         string="Created From Transfer count", store=False
     )
+
+    def _get_view(self, view_id=None, view_type="form", **options):
+        # Bug sheet Inventory row 9 (26/Oct): "Type of Operation" comes from the
+        # operation type and must not be changed on a transfer. Both fields that show it
+        # (picking_type_code and type_of_operation, related to picking_type_id.code)
+        # were editable on the form, and saving a change would rewrite the operation
+        # type itself.
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == "form":
+            for fld in arch.xpath(
+                "//field[@name='picking_type_code' or @name='type_of_operation']"
+            ):
+                fld.set("readonly", "1")
+        return arch, view
 
     def _action_done(self):
         res = super()._action_done()
