@@ -24,11 +24,11 @@ class XConsignmentHeader(models.Model):
     allocate_header_charges = fields.Boolean()
     bill_of_lading = fields.Binary(string="Bill of Lading")
     bill_of_lading_filename = fields.Char(
-        string="Filename for x_studio_binary_field_LzgTH"
+        string="Filename for Bill of Lading"
     )
     cargo_arrival_notice = fields.Binary()
     cargo_arrival_notice_filename = fields.Char(
-        string="Filename for x_studio_binary_field_M4Ehh"
+        string="Filename for Cargo Arrival Notice"
     )
     accounting_company_id = fields.Many2one("res.company", string="Company")
     con_validated = fields.Boolean(string="Con. Validated")
@@ -63,7 +63,7 @@ class XConsignmentHeader(models.Model):
     offset_account = fields.Many2one("account.account")
     packing_list = fields.Binary()
     packing_list_filename = fields.Char(
-        string="Filename for x_studio_binary_field_xDIyn"
+        string="Filename for Packing List"
     )
     sequence = fields.Integer()
     shipment_start_date = fields.Date()
@@ -94,7 +94,7 @@ class XConsignmentHeader(models.Model):
     )
     supplier_document = fields.Binary(string="Purchase Invoice")
     supplier_document_filename = fields.Char(
-        string="Filename for x_studio_binary_field_KSsMR"
+        string="Filename for Purchase Invoice"
     )
     supplier_id = fields.Many2one("res.partner", string="Vendor")
     supplier_invoice_number = fields.Char(
