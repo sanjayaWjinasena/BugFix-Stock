@@ -33,8 +33,8 @@
     <group>
       <field name="temp_structure_details" nolabel="1" colspan="2">
         <tree string="Details" create="false" editable="bottom" delete="false"> 
-          <!-- STRIPPED field charge_name not on temp_structure_maste -->
-          <!-- STRIPPED field charge_group not on temp_structure_maste -->
+          <field name="charge_name" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="charge_group" options="{'no_open': true}" force_save="1" readonly="True"/>
         </tree>
       </field>
     </group>

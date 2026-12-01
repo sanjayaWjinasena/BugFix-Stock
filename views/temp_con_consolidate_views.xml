@@ -19,18 +19,18 @@
     <group>
       <field name="con_lines" nolabel="1" colspan="2">
         <tree string="Details" create="false" editable="bottom" delete="false"> 
-          <!-- STRIPPED field accounting_select not on temp_con_consolidate -->
-          <!-- STRIPPED field consignment_id not on temp_con_consolidate -->
-          <!-- STRIPPED field supplier_id not on temp_con_consolidate -->
-          <!-- STRIPPED field accounting_currency_id not on temp_con_consolidate -->
-          <!-- STRIPPED field supplier_invoice_no not on temp_con_consolidate -->
-          <!-- STRIPPED field container_no not on temp_con_consolidate -->
-          <!-- STRIPPED field custom_clearance_no not on temp_con_consolidate -->
-          <!-- STRIPPED field delivery_term not on temp_con_consolidate -->
-          <!-- STRIPPED field shipment_start_date not on temp_con_consolidate -->
-          <!-- STRIPPED field accounting_invoice_date not on temp_con_consolidate -->
-          <!-- STRIPPED field shipping_mode not on temp_con_consolidate -->	
-          <!-- STRIPPED field status not on temp_con_consolidate -->
+          <field name="accounting_select"/>
+          <field name="consignment_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="supplier_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="accounting_currency_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="supplier_invoice_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="container_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="custom_clearance_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="delivery_term" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="shipment_start_date" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="accounting_invoice_date" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="shipping_mode" options="{'no_open': true}" force_save="1" readonly="True"/>	
+          <field name="status" options="{'no_open': true}" force_save="1" readonly="True"/>
         </tree>
       </field>
     </group>
