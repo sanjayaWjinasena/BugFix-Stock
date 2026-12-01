@@ -26,7 +26,7 @@
           <field name="supplier_invoice_no" options="{'no_open': true}" force_save="1" readonly="True"/>
           <field name="container_no" options="{'no_open': true}" force_save="1" readonly="True"/>
           <field name="custom_clearance_no" options="{'no_open': true}" force_save="1" readonly="True"/>
-          <field name="delivery_term" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <!-- delivery_term: declared in BugFix-Purchase, which adds this column -->
           <field name="shipment_start_date" options="{'no_open': true}" force_save="1" readonly="True"/>
           <field name="accounting_invoice_date" options="{'no_open': true}" force_save="1" readonly="True"/>
           <field name="shipping_mode" options="{'no_open': true}" force_save="1" readonly="True"/>	
