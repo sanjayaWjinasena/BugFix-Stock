@@ -1589,6 +1589,9 @@ else:
     <field name="name">IMP - Update Supplier Currency in Consignment</field>
     <field name="model_id" search="[('model', '=', 'consignment_header')]"/>
     <field name="trigger">on_change</field>
+    <!-- watch the Vendor: without a watched field an on_change automation never runs,
+         so the Currency was not filled from the vendor (bug sheet Imports #27, 30/Nov) -->
+    <field name="on_change_field_ids" eval="[(6, 0, [ref('BugFix-Stock.field_consignment_header__supplier_id')])]"/>
     <field name="active" eval="True"/>
     <field name="action_server_ids" eval="[(6, 0, [ref('action_imp_update_supplier_currency_in_consignment')])]"/>
   </record>
