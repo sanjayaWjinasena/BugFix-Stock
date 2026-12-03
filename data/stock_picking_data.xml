@@ -352,11 +352,12 @@
     con_line_2 = env['consignment_line'].search([('consignment_header_id', '=', record.consignment_no.id), ('accounting_purchase_id', '=', record.purchase_id.id), ('product_id', '=', po_line.product_id.id), ('invoice_qty', '<=', po_line.product_uom_qty), ('purchase_line_id', '=', po_line.purchase_line_id.id)],limit=1)
     if con_line_2:
       select += 1
-      po_line.write({'quantity_done':con_line_2.invoice_qty})
+      # Odoo 17: the done quantity is quantity + picked (quantity_done was removed)
+      po_line.write({'quantity':con_line_2.invoice_qty, 'picked': True})
       con_line_2.write({'stock_move_id':po_line.id, 'delivery_remainder':(con_line_2.delivery_remainder - con_line_2.invoice_qty)})
-  
+
   for po_line_count in record.move_ids_without_package:
-    if po_line_count.quantity_done > 0.0000:
+    if po_line_count.picked and po_line_count.quantity > 0.0000:
       done += 1
       
   if done == 0:
@@ -447,14 +448,15 @@
   total_duty = 0
   total_tax = 0
   for po_line in record.move_ids_without_package:
-    if po_line.quantity_done > 0.0000:
+    # Odoo 17: the done quantity is quantity + picked (quantity_done was removed)
+    if po_line.picked and po_line.quantity > 0.0000:
       done += 1
-      con_line_2 = env['consignment_line'].search([('consignment_header_id', '=', record.consignment_no.id), ('accounting_purchase_id', '=', record.purchase_id.id), ('product_id', '=', po_line.product_id.id), ('invoice_qty', '=', po_line.quantity_done), ('purchase_line_id', '=', po_line.purchase_line_id.id)],limit=1)
+      con_line_2 = env['consignment_line'].search([('consignment_header_id', '=', record.consignment_no.id), ('accounting_purchase_id', '=', record.purchase_id.id), ('product_id', '=', po_line.product_id.id), ('invoice_qty', '=', po_line.quantity), ('purchase_line_id', '=', po_line.purchase_line_id.id)],limit=1)
       if con_line_2:
         po_lines = env['purchase.order.line'].search([('id', '=', po_line.purchase_line_id.id)],limit=1)
         select += 1
         if po_lines:
-          total_amount += po_line.quantity_done * (po_lines.price_subtotal / po_lines.product_qty)
+          total_amount += po_line.quantity * (po_lines.price_subtotal / po_lines.product_qty)
           
         if con_line_2.valid_charge == True:
           total_charge += con_line_2.tot_charge
