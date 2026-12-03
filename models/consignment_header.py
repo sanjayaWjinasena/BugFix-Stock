@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 # NOTE (v0.0.118): the Many2one(s) delivery_term / structure_name were
 # MOVED to BugFix-Purchase v0.1.0.178.
@@ -100,9 +100,17 @@ class XConsignmentHeader(models.Model):
     supplier_invoice_number = fields.Char(
         string="Supplier's Invoice No (Bill Reference)"
     )
-    total_allocate_amount = fields.Float(readonly=True)
-    total_amount = fields.Float(readonly=True)
-    total_amount_cost_allocation_method = fields.Float(readonly=True)
+    total_allocate_amount = fields.Float(
+        compute="_compute_total_allocate_amount", store=True, readonly=True
+    )
+    total_amount = fields.Float(
+        compute="_compute_total_amount", store=True, readonly=True
+    )
+    total_amount_cost_allocation_method = fields.Float(
+        compute="_compute_total_amount_cost_allocation_method",
+        store=True,
+        readonly=True,
+    )
     vend_dispatch_status = fields.Text(string="Vend. Dispatch Status")
     vendor_dispatch = fields.Boolean()
     vendor_dispatch_exchange_rate = fields.Float()
@@ -122,6 +130,44 @@ class XConsignmentHeader(models.Model):
     created_from_consignment__account_move_count = fields.Integer(
         string="Created From Consignment count", store=False
     )
+
+    # Totals ported from the Clear-DB Studio computes (same depends): they stayed 0
+    # because the port declared them as plain fields (bug sheet Imports #30).
+    @api.depends(
+        "consignment_line_ids",
+        "consignment_line_ids.unit_price",
+        "consignment_line_ids.volume",
+        "consignment_line_ids.weight",
+        "consignment_line_ids.allocate_amount",
+        "consignment_line_ids.amount",
+    )
+    def _compute_total_allocate_amount(self):
+        for rec in self:
+            rec.total_allocate_amount = sum(
+                rec.consignment_line_ids.mapped("allocate_amount")
+            )
+
+    @api.depends(
+        "consignment_line_ids",
+        "consignment_line_ids.unit_price",
+        "consignment_line_ids.amount",
+    )
+    def _compute_total_amount(self):
+        for rec in self:
+            rec.total_amount = sum(rec.consignment_line_ids.mapped("amount"))
+
+    @api.depends("consignment_line_ids", "cost_allocation_method")
+    def _compute_total_amount_cost_allocation_method(self):
+        for rec in self:
+            if rec.cost_allocation_method == "by_weight":
+                basis = "weight"
+            elif rec.cost_allocation_method == "by_volume":
+                basis = "volume"
+            else:
+                basis = "amount"
+            rec.total_amount_cost_allocation_method = sum(
+                rec.consignment_line_ids.mapped(basis)
+            )
 
 
 class XConsignmentHeaderGap(models.Model):
