@@ -116,19 +116,29 @@ class XConsignmentHeader(models.Model):
     vendor_dispatch_exchange_rate = fields.Float()
     voucher_date = fields.Date(string="Vendor Dispatch Voucher Date")
     con_no__x_tp_invoice_header_count = fields.Integer(
-        string="Created From Consignment No count", store=False
+        string="Created From Consignment No count",
+        store=False,
+        compute="_compute_smart_button_counts",
     )
     consignment_id__x_consignment_charge_h_count = fields.Integer(
-        string="Consignment Id count", store=False
+        string="Consignment Id count",
+        store=False,
+        compute="_compute_smart_button_counts",
     )
     consignment_id__x_consignment_charge_l_count = fields.Integer(
-        string="Consignment Id count", store=False
+        string="Consignment Id count",
+        store=False,
+        compute="_compute_smart_button_counts",
     )
     created_from_consignment_1__account_move_count = fields.Integer(
-        string="Created From Consignment count", store=False
+        string="Created From Consignment count",
+        store=False,
+        compute="_compute_smart_button_counts",
     )
     created_from_consignment__account_move_count = fields.Integer(
-        string="Created From Consignment count", store=False
+        string="Created From Consignment count",
+        store=False,
+        compute="_compute_smart_button_counts",
     )
 
     # Totals ported from the Clear-DB Studio computes (same depends): they stayed 0
@@ -168,6 +178,47 @@ class XConsignmentHeader(models.Model):
             rec.total_amount_cost_allocation_method = sum(
                 rec.consignment_line_ids.mapped(basis)
             )
+
+    # Smart-button counts ported from the Clear-DB Studio computes (a read_group on the
+    # linked model). Without them every count was 0 and the Vendor Despatch / Header
+    # Charges / Line Charges / Custom Clearance buttons stayed hidden (bug sheet
+    # Imports #33). account.move.created_from_consignment(_1) and tp_invoice_header
+    # come from BugFix-Accounting, which this module does not depend on: they are
+    # counted only when present.
+    _smart_button_counts = (
+        ("con_no__x_tp_invoice_header_count", "tp_invoice_header", "con_no"),
+        (
+            "consignment_id__x_consignment_charge_h_count",
+            "consignment_charge_h",
+            "consignment_id",
+        ),
+        (
+            "consignment_id__x_consignment_charge_l_count",
+            "consignment_charge_l",
+            "consignment_id",
+        ),
+        (
+            "created_from_consignment_1__account_move_count",
+            "account.move",
+            "created_from_consignment_1",
+        ),
+        (
+            "created_from_consignment__account_move_count",
+            "account.move",
+            "created_from_consignment",
+        ),
+    )
+
+    def _compute_smart_button_counts(self):
+        for count_field, model, link in self._smart_button_counts:
+            counts = {}
+            if self.ids and model in self.env and link in self.env[model]._fields:
+                groups = self.env[model]._read_group(
+                    [(link, "in", self.ids)], [link], ["__count"]
+                )
+                counts = {record.id: count for record, count in groups}
+            for rec in self:
+                rec[count_field] = counts.get(rec.id, 0)
 
 
 class XConsignmentHeaderGap(models.Model):
