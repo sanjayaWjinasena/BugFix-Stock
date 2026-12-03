@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 # NOTE (v0.0.118): the Many2one(s) payment_method / structure_name
 # were MOVED to BugFix-Purchase v0.1.0.178.
@@ -18,8 +18,12 @@ class XConsignmentLine(models.Model):
     active = fields.Boolean()
     currency_id = fields.Many2one("res.currency", readonly=True)
     name = fields.Char()
-    allocate_amount = fields.Float(readonly=True)
-    amount = fields.Float(readonly=True)  # was Monetary (no currency_field)
+    allocate_amount = fields.Float(
+        compute="_compute_allocate_amount", store=True, readonly=True
+    )
+    amount = fields.Float(  # was Monetary (no currency_field)
+        compute="_compute_amount", store=True, readonly=True
+    )
     boolean_field_Gbd5Y = fields.Boolean(string="Valid Duty")
     accounting_company_id = fields.Many2one("res.company", string="Company")
     concessional_rate = fields.Boolean()
@@ -27,19 +31,18 @@ class XConsignmentLine(models.Model):
         "consignment_header", string="Consignment No", ondelete="restrict"
     )
     cost_allocation_method = fields.Selection(
-        [
-            ("equal", "Equal"),
-            ("by_quantity", "By Quantity"),
-            ("by_current_cost_price", "By Current Cost"),
-            ("by_weight", "By Weight"),
-            ("by_volume", "By Volume"),
-        ],
+        related="consignment_header_id.cost_allocation_method",
+        store=True,
         readonly=True,
     )
     delivery_remainder = fields.Float(readonly=True)
     description = fields.Char(readonly=True, store=False)
     exchange_rate = fields.Float()
-    header_charges_allocated = fields.Boolean(readonly=True)
+    header_charges_allocated = fields.Boolean(
+        related="consignment_header_id.header_charges_allocated",
+        store=True,
+        readonly=True,
+    )
     indent_no = fields.Char(readonly=True)
     invoice_qty = fields.Float(string="Invoice Qty.")
     many2many_field_ZvmKu = fields.Many2many(
@@ -49,26 +52,33 @@ class XConsignmentLine(models.Model):
         "misc_charge_codes_id",
         string="tot_tax_ex_cd_ids",
     )
-    order_remainder = fields.Float(string="Consignment Remainder", readonly=True)
+    order_remainder = fields.Float(
+        string="Consignment Remainder",
+        compute="_compute_order_remainder",
+        store=True,
+        readonly=True,
+    )
     original_delivery_remainder = fields.Float()
     product_id = fields.Many2one("product.product")
     accounting_purchase_id = fields.Many2one("purchase.order", string="Purchase Order")
     purchase_line_id = fields.Many2one("purchase.order.line", string="Purchase Line Id")
     received_qty = fields.Float(string="Received Qty.", readonly=True)
     sequence = fields.Integer()
+    # Clear-DB: related to the header (its selection, not a list of its own).
     status = fields.Selection(
-        [
-            ("Draft", "Draft"),
-            ("In Transit", "In Transit"),
-            ("Under Custom Clearance", "Under Custom Clearance"),
-            ("Done", "Done"),
-        ],
-        readonly=True,
+        related="consignment_header_id.status", store=True, readonly=True
     )
     stock_move_id = fields.Many2one("stock.move", string="Stock Move Id")
     tariff_code = fields.Many2one("tariffmaster", readonly=True, store=False)
-    test1 = fields.Char(readonly=True)
-    test2 = fields.Many2one("consignment_header", readonly=True)
+    test1 = fields.Char(
+        related="consignment_header_id.description", store=True, readonly=True
+    )
+    test2 = fields.Many2one(
+        "consignment_header",
+        related="consignment_header_id",
+        store=True,
+        readonly=True,
+    )
     tot_charge = fields.Float()
     tot_charge_cd = fields.Float()
     tot_charge_cd_ids = fields.Many2many(
@@ -181,6 +191,46 @@ class XConsignmentLine(models.Model):
     volume = fields.Float()
     warehouse = fields.Many2one("stock.warehouse", readonly=True)
     weight = fields.Float()
+
+    # Ported from the Clear-DB Studio computes (same formulas and depends). Without
+    # them Amount, the cost-allocation base and the remainder stayed 0 (bug sheet
+    # Imports #30, 2/Dec: consignment line Amount not calculated).
+    @api.depends("invoice_qty", "unit_price")
+    def _compute_amount(self):
+        for rec in self:
+            rec.amount = rec.invoice_qty * rec.unit_price
+
+    @api.depends("invoice_qty", "unit_price", "volume", "weight", "exchange_rate")
+    def _compute_allocate_amount(self):
+        for rec in self:
+            if not rec.exchange_rate:
+                rec.allocate_amount = 0.0
+            elif rec.cost_allocation_method == "by_weight":
+                rec.allocate_amount = rec.invoice_qty * rec.weight
+            elif rec.cost_allocation_method == "by_volume":
+                rec.allocate_amount = rec.invoice_qty * rec.volume
+            else:  # by_current_cost_price and every other method
+                rec.allocate_amount = (
+                    rec.invoice_qty * rec.unit_price * rec.exchange_rate
+                )
+
+    # PO quantity minus what all consignments of that PO line already invoice
+    # (only while the PO line is not fully received, as in Studio).
+    @api.depends("invoice_qty", "received_qty", "purchase_line_id")
+    def _compute_order_remainder(self):
+        for rec in self:
+            po_line = rec.purchase_line_id
+            result = 0.0
+            if po_line:
+                consigned = 0.0
+                if po_line.product_qty != po_line.qty_received:
+                    consigned = sum(
+                        self.search([("purchase_line_id", "=", po_line.id)]).mapped(
+                            "invoice_qty"
+                        )
+                    )
+                result = po_line.product_qty - consigned
+            rec.order_remainder = result
 
 
 class XConsignmentLineGap(models.Model):
