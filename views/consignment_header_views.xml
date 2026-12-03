@@ -187,10 +187,11 @@
                 <field name="account_tax" string="Account Tax" force_save="True" readonly="1" invisible="1"/>
                 <field name="account_duty" string="Account Duty" force_save="True" readonly="1" invisible="1"/>
                 <field name="account_charge" string="Account Charge" force_save="True" readonly="1" invisible="1"/>
-                <field name="custom_clearance_exchange_rate" string="Custom Clearance Exchange Rate"/>
-                <field name="custom_clearance" string="Custom Clearance" invisible="1"/>
+                <!-- Process order (bug sheet Imports #31): Vendor Dispatch, then Custom Clearance -->
                 <field name="vend_dispatch_status" string="Vend. Dispatch Status" force_save="True" readonly="1" invisible="vend_dispatch_status == False"/>
                 <field name="vendor_dispatch_exchange_rate" string="Vendor Dispatch Exchange Rate"/>
+                <field name="custom_clearance_exchange_rate" string="Custom Clearance Exchange Rate"/>
+                <field name="custom_clearance" string="Custom Clearance" invisible="1"/>
                 <field name="accounting_company_id" string="Company" force_save="True" readonly="1" invisible="1"/>
                 <field name="vendor_dispatch" string="Vendor Dispatch" invisible="1"/>
                 <field name="allocate_header_charges" string="Allocate Header Charges" invisible="1"/>
