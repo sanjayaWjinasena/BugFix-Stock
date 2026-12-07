@@ -40,12 +40,12 @@ class StockValuationLayer(models.Model):
     )
 
     related_field_MfcOm = fields.Char(
-        string="New Related Field",
+        string="New Related Field (MfcOm)",
         related="stock_move_id.location_dest_id.warehouse_id.code",
         readonly=True,
     )
     related_field_dGINH = fields.Many2one(
-        string="New Related Field",
+        string="New Related Field (dGINH)",
         related="stock_move_id.location_dest_id.warehouse_id",
         readonly=True,
     )
