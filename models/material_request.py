@@ -24,7 +24,7 @@ class XMaterialRequest(models.Model):
     # Both O2Ms share the same inverse many2one_field_6yqbk on
     # mr_config — Studio-created redundancy preserved for CDB fidelity.
     one2many_field_9DTZS = fields.One2many(
-        "mr_config", "many2one_field_6yqbk", string="New One2many"
+        "mr_config", "many2one_field_6yqbk", string="New One2many (9DTZS)"
     )
     request_lines = fields.One2many("mr_config", "many2one_field_6yqbk")
     requested_by = fields.Many2one("res.users", string="Requested by")
