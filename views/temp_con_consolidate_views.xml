@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_imp_copy_pi_line_to_consolidation" model="ir.ui.view">
+      <field name="name">IMP Copy PI Line to Consolidation</field>
+      <field name="model">temp_con_consolidate</field>
+      <field name="type">form</field>
+      <field name="arch" type="xml">
+        <form string="Copy Purchase Invoice Lines">
+  <separator string="Applicable Line:"/>
+    <newline/>
+    <group>
+      <field name="name" options="{'no_open': true}" invisible="1" readonly="True"/>
+      <field name="consolidated_header_id" options="{'no_open': true}" invisible="1" readonly="True"/>
+      <field name="select_all" options="{'no_open': true}" invisible="1" readonly="True"/>
+    </group> 
+    <newline/>
+    <button name="%(BugFix-Stock.action_imp_select_all_in_copy_pi_lines)d" string="Select All" type="action" class="oe_highlight" invisible="select_all == True"/> 
+    <button name="%(BugFix-Stock.action_imp_clear_all_in_copy_po_lines_2)d" string="Clear All" type="action" class="oe_highlight" invisible="select_all == False"/>
+    <group>
+      <field name="con_lines" nolabel="1" colspan="2">
+        <tree string="Details" create="false" editable="bottom" delete="false"> 
+          <field name="accounting_select"/>
+          <field name="consignment_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="supplier_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="accounting_currency_id" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="supplier_invoice_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="container_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="custom_clearance_no" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <!-- delivery_term: declared in BugFix-Purchase, which adds this column -->
+          <field name="shipment_start_date" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="accounting_invoice_date" options="{'no_open': true}" force_save="1" readonly="True"/>
+          <field name="shipping_mode" options="{'no_open': true}" force_save="1" readonly="True"/>	
+          <field name="status" options="{'no_open': true}" force_save="1" readonly="True"/>
+        </tree>
+      </field>
+    </group>
+    <newline/>
+    <footer>
+      <button name="%(BugFix-Stock.action_imp_apply_selected_pi_lines_to_consolidation)d" string="Apply" type="action" class="oe_highlight"/>
+      <button special="cancel" string="Cancel" class="oe_link"/>
+    </footer>
+</form>
+      </field>
+    </record>
+</odoo>
