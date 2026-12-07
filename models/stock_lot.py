@@ -13,20 +13,20 @@ class StockLot(models.Model):
     production_id = fields.Many2one("mrp.production", string="Production Order")
     production_order = fields.Char()
     related_field_IlrRW = fields.Char(
-        string="New Related Field", readonly=True, store=False
+        string="New Related Field (IlrRW)", readonly=True, store=False
     )
     related_field_KzAMe = fields.Char(
-        string="New Related Field", readonly=True, store=False
+        string="New Related Field (KzAMe)", readonly=True, store=False
     )
-    related_field_Vz7B8 = fields.Char(string="New Related Field", readonly=True)
-    related_field_bz0VM = fields.Boolean(string="New Related Field", readonly=True)
-    related_field_e2LSH = fields.Integer(string="New Related Field", readonly=True)
+    related_field_Vz7B8 = fields.Char(string="New Related Field (Vz7B8)", readonly=True)
+    related_field_bz0VM = fields.Boolean(string="New Related Field (bz0VM)", readonly=True)
+    related_field_e2LSH = fields.Integer(string="New Related Field (e2LSH)", readonly=True)
     related_field_fTaKf = fields.Char(
-        string="New Related Field", readonly=True, store=False
+        string="New Related Field (fTaKf)", readonly=True, store=False
     )
-    related_field_jS93T = fields.Integer(string="New Related Field", readonly=True)
+    related_field_jS93T = fields.Integer(string="New Related Field (jS93T)", readonly=True)
     related_field_vTORT = fields.Char(
-        string="New Related Field", readonly=True, store=False
+        string="New Related Field (vTORT)", readonly=True, store=False
     )
     sequence_size = fields.Integer()
     serial_no_prefix = fields.Char()
