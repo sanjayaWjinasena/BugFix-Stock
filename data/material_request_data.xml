@@ -106,7 +106,7 @@ if not valid_req_lines:
 
   
 
-dest_loc = env['stock.location'].search([('usage', '=', 'inventory'),('complete_name', '=', 'Virtual Locations/MJ')],limit=1)
+dest_loc = env.company.material_request_location_id
 
 if dest_loc:
 

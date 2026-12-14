@@ -208,10 +208,7 @@
   company_id = env.context.get('allowed_company_ids', [env.user.company_id.id])[0]
   company = env['res.company'].browse(company_id)
   
-  if company.id == 1:
-    opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Returns')],limit=1)
-  else:
-    opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Receipts')],limit=1)
+  opt_type = env['stock.picking.type'].search([('id', 'in', company.repair_return_picking_type_ids.ids),('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming')],limit=1)
   
   if opt_type:
     record['picking_type_id'] = opt_type.id
@@ -474,9 +471,9 @@
   con_header = env['consignment_header'].search([('id', '=', record.consignment_no.id)],limit=1)
   grand_total_amount = 0
   if con_header:
-    journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1) 
+    journal = company.vendor_despatch_journal_id 
     if not journal:
-      raise UserError('The required journal has not been setup. Process terminated.')
+      raise UserError('Set the Vendor Despatch Journal for %s in Settings (Purchase > Imports Ledger Setup). Process terminated.' % company.name)
     
     if con_header.vendor_dispatch == True:
       grand_total_amount = total_amount * con_header.vendor_dispatch_exchange_rate

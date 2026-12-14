@@ -122,9 +122,9 @@ if dev_term:
             }],
           ]
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Set the Vendor Despatch Journal for %s in Settings (Purchase > Imports Ledger Setup). Process terminated.' % company.name)
 
           vendor_despatch = env['account.move'].create({'created_from_consignment':record.id,'supplier_invoice_number':record.supplier_invoice_number,'journal_id':journal.id,'move_type':'entry','date':record.voucher_date,'line_ids':despatch_lines})
 
@@ -1059,9 +1059,9 @@ if record.id:
               'credit': (round(value_charge_c, 2) + round(value_duty_c, 2) + round(value_tax_c, 2)),
             }])
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Set the Vendor Despatch Journal for %s in Settings (Purchase > Imports Ledger Setup). Process terminated.' % company.name)
 
           custom_clearance = env['account.move'].create({'created_from_consignment_1':record.id,'supplier_invoice_number':record.supplier_invoice_number,'date':record.custom_cleared_date,'journal_id':journal.id,'move_type':'entry','line_ids':despatch_lines})
 
@@ -1190,9 +1190,9 @@ if dev_term:
             }],
           ]
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Set the Vendor Despatch Journal for %s in Settings (Purchase > Imports Ledger Setup). Process terminated.' % company.name)
 
           vendor_despatch = env['account.move'].create({'created_from_consignment':record.id,'supplier_invoice_number':record.supplier_invoice_number,'journal_id':journal.id,'move_type':'entry','date':record.voucher_date,'line_ids':despatch_lines})
 

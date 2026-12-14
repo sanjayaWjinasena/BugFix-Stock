@@ -2,7 +2,7 @@
     # upgrade-testing branch: data files below are commented out - this branch installs
     # functions only, no data is seeded.
     "name": "Jinasena : Module : Inventory",
-    "version": "17.0.0.0.148",
+    "version": "17.0.0.0.149",
     "summary": "Studio-to-Python port for BugFix-Stock",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",
     "category": "Inventory",
@@ -359,6 +359,7 @@
         "views/temp_structure_maste_views.xml",
         "views/stock_landed_cost_views.xml",
         "views/stock_return_picking_views.xml",
+        "views/res_config_settings_views.xml",
         "views/temp_con_consolidate_views.xml",
         "views/product_template_tracking_column.xml",
         "views/stock_picking_type_overview_menu.xml",

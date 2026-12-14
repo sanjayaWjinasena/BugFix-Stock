@@ -57,10 +57,7 @@
     
   source_loc = env['stock.location'].search([('usage', '=', 'customer')],limit=1)
   if source_loc:
-    if company.id == 1:
-      opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.ticket_id.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Returns'),('company_id', '=', company.id)],limit=1)
-    else:
-      opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.ticket_id.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Receipts'),('company_id', '=', company.id)],limit=1)
+    opt_type = env['stock.picking.type'].search([('id', 'in', company.repair_return_picking_type_ids.ids),('default_location_dest_id', '=', record.ticket_id.return_receipt_location.id),('code', '=', 'incoming'),('company_id', '=', company.id)],limit=1)
     
     if opt_type:
      #prod_move = env['stock.picking'].create({'created_from_help_ticket':record.ticket_id.id,'picking_type_id':opt_type.id,'location_id':source_loc.id,'location_dest_id':record.location_id.id,'origin':('Return of '+ record.picking_id.name),'partner_id':record.partner_id.id})
