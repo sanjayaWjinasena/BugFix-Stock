@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings > Inventory > Jinasena: records the stock server actions use, per company.
+         The Vendor Despatch journal (also defined in this module) is shown with the other
+         imports settings on the Purchase page (BugFix-Purchase). -->
+    <record id="res_config_settings_view_form_bugfix_stock" model="ir.ui.view">
+        <field name="name">res.config.settings.form.bugfix.stock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='stock']" position="inside">
+                <block title="Jinasena" name="bugfix_stock_jinasena_setting_container">
+                    <setting id="bugfix_stock_material_request_location" company_dependent="1"
+                             string="Material request issue location"
+                             help="Destination of the transfers created from material requests">
+                        <field name="material_request_location_id"
+                               domain="[('usage', '=', 'inventory'), ('company_id', 'in', [company_id, False])]"
+                               options="{'no_create': True}"/>
+                    </setting>
+                    <setting id="bugfix_stock_repair_return_types" company_dependent="1"
+                             string="Repair return operation types"
+                             help="Incoming operation types for repair returns; the one whose destination is the ticket's return receipt location is used">
+                        <field name="repair_return_picking_type_ids" widget="many2many_tags"
+                               domain="[('code', '=', 'incoming'), ('company_id', '=', company_id)]"
+                               options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -35,3 +35,5 @@ from . import material_request_tes_tag
 
 from . import product_product
 from . import hide_dev_extras
+from . import res_company
+from . import res_config_settings
