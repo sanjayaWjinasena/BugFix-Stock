@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class StockPicking(models.Model):
@@ -137,6 +138,87 @@ class StockPicking(models.Model):
             ):
                 fld.set("readonly", "1")
         return arch, view
+
+    # ------------------------------------------------------------------ consignment
+    # Bug sheet Imports row 40: a receipt of an import PO is received per consignment.
+    # Choosing the Consignment No sets each line's quantity to the consignment's Invoice
+    # Qty.; lines that are not in the consignment are set to 0 so they go to a
+    # backorder. Before, only the Update Consignment button did this (and left the other
+    # lines as they were), and Validate did not require it.
+
+    def _jin_consignment_lines_by_move(self):
+        """{move: its consignment line (empty when the move is not in the
+        consignment)} for the open moves, matched as the Update Consignment button
+        matches them: same purchase order line and product, Invoice Qty. not above the
+        demand."""
+        self.ensure_one()
+        lines = self.env["consignment_line"]
+        result = {}
+        if not self.consignment_no:
+            return result
+        for move in self.move_ids_without_package:
+            if move.state in ("done", "cancel"):
+                continue
+            line = lines
+            if move.purchase_line_id:
+                line = lines.search(
+                    [
+                        ("consignment_header_id", "=", self.consignment_no.id),
+                        ("accounting_purchase_id", "=", self.purchase_id.id),
+                        ("product_id", "=", move.product_id.id),
+                        ("invoice_qty", "<=", move.product_uom_qty),
+                        ("purchase_line_id", "=", move.purchase_line_id.id),
+                    ],
+                    limit=1,
+                )
+            result[move] = line
+        return result
+
+    def _jin_apply_consignment_quantities(self):
+        """Quantity = the consignment line's Invoice Qty. (picked); 0 and not picked
+        for moves without a consignment line. Returns {move: consignment line}."""
+        self.ensure_one()
+        matched = self._jin_consignment_lines_by_move()
+        for move, line in matched.items():
+            if line:
+                vals = {"quantity": line.invoice_qty, "picked": True}
+            else:
+                vals = {"quantity": 0.0, "picked": False}
+            if isinstance(move.id, models.NewId):
+                move.update(vals)  # form onchange: saved with the receipt
+            else:
+                move.write(vals)
+        return matched
+
+    @api.onchange("consignment_no")
+    def _onchange_consignment_no_quantities(self):
+        for picking in self:
+            if picking.pr_type == "Import" and picking.state not in ("done", "cancel"):
+                picking._jin_apply_consignment_quantities()
+
+    def _jin_needs_consignment_update(self):
+        """An import receipt with a Consignment No that was not updated with it."""
+        self.ensure_one()
+        return (
+            self.pr_type == "Import"
+            and self.picking_type_code == "incoming"
+            and self.consignment_no
+            and not self.update_consignment
+            and not self.return_id
+        )
+
+    def button_validate(self):
+        pending = self.filtered(lambda p: p._jin_needs_consignment_update())
+        if pending:
+            raise UserError(
+                _(
+                    "Press Update Consignment on %(receipts)s before validating: the "
+                    "received quantities must come from consignment %(consignments)s.",
+                    receipts=", ".join(pending.mapped("name")),
+                    consignments=", ".join(pending.consignment_no.mapped("name")),
+                )
+            )
+        return super().button_validate()
 
     def _action_done(self):
         res = super()._action_done()

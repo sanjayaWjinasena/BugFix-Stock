@@ -345,12 +345,14 @@
   done = 0  
   select = 0
   
-  for po_line in record.move_ids_without_package:
-    con_line_2 = env['consignment_line'].search([('consignment_header_id', '=', record.consignment_no.id), ('accounting_purchase_id', '=', record.purchase_id.id), ('product_id', '=', po_line.product_id.id), ('invoice_qty', '<=', po_line.product_uom_qty), ('purchase_line_id', '=', po_line.purchase_line_id.id)],limit=1)
+  # Odoo 17: the done quantity is quantity + picked (quantity_done was removed).
+  # Bug sheet Imports row 40: stock.picking._jin_apply_consignment_quantities sets the
+  # consignment's Invoice Qty. on the matching lines and 0 / not picked on the others
+  # (they go to a backorder); it is also run when the Consignment No is chosen.
+  matched = record._jin_apply_consignment_quantities()
+  for po_line, con_line_2 in matched.items():
     if con_line_2:
       select += 1
-      # Odoo 17: the done quantity is quantity + picked (quantity_done was removed)
-      po_line.write({'quantity':con_line_2.invoice_qty, 'picked': True})
       con_line_2.write({'stock_move_id':po_line.id, 'delivery_remainder':(con_line_2.delivery_remainder - con_line_2.invoice_qty)})
 
   for po_line_count in record.move_ids_without_package:

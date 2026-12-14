@@ -105,7 +105,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = [
             [0, 0, {
@@ -1024,7 +1026,9 @@ if record.id:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Custom Cleared Date), today when it is empty
+        rate_day = record.custom_cleared_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = []
 
@@ -1173,7 +1177,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = [
             [0, 0, {
@@ -1495,7 +1501,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines=[]
           despatch_lines.append([0,0,{
