@@ -86,7 +86,7 @@
               }
       
     else:
-      raise UserError('The selected return receipt location is not correct.')
+      raise UserError('Ticket %s: none of the Repair Return Operation Types of %s receives into %s, the return receipt location of the ticket. In Settings > Inventory > Jinasena > Repair return operation types, add the incoming operation type whose Default Destination Location is that location, then press Return again.' % (record.ticket_id.display_name, company.name, record.ticket_id.return_receipt_location.display_name or '(no return receipt location on the ticket)'))
      
 
 

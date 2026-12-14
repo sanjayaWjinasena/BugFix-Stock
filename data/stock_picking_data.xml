@@ -359,11 +359,13 @@
     if po_line_count.picked and po_line_count.quantity > 0.0000:
       done += 1
       
-  if done == 0:
-    raise UserError('You have not recorded done quantities yet, Atleast one done quantity should be recorded to proceed.') 
-  
+  # lines without a consignment line were just set to 0: say that no line matched
+  # before saying that nothing is received
   if select == 0:
-    raise UserError('The Selected Consignment No is not linked with the Correct Items & Item Quantities in the Current PO.')
+    raise UserError('Receipt %s: none of its lines is in consignment %s. A line matches when the consignment has the same purchase order line and product with an Invoice Qty. not above the receipt line quantity. Check the Consignment No and the consignment lines, then press Update Consignment again.' % (record.name, record.consignment_no.name))
+
+  if done == 0:
+    raise UserError('Receipt %s: the matching lines of consignment %s have no Invoice Qty., so nothing would be received. Enter the Invoice Qty. on the consignment lines, then press Update Consignment again.' % (record.name, record.consignment_no.name))
 
   record['update_consignment'] = True]]></field>
   </record>
@@ -475,7 +477,7 @@
   if con_header:
     journal = company.vendor_despatch_journal_id 
     if not journal:
-      raise UserError('Set the Vendor Despatch Journal for %s in Settings (Purchase > Imports Ledger Setup). Process terminated.' % company.name)
+      raise UserError('Receipt %s: no Vendor Despatch Journal is set for %s, so the vendor despatch reversal cannot be posted. Set it in Settings > Purchase > Imports Ledger Setup > Vendor Despatch Journal, then try again.' % (record.name, company.name))
     
     if con_header.vendor_dispatch == True:
       grand_total_amount = total_amount * con_header.vendor_dispatch_exchange_rate

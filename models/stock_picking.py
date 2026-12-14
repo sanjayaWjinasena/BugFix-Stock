@@ -212,8 +212,10 @@ class StockPicking(models.Model):
         if pending:
             raise UserError(
                 _(
-                    "Press Update Consignment on %(receipts)s before validating: the "
-                    "received quantities must come from consignment %(consignments)s.",
+                    "%(receipts)s: press Update Consignment, then Validate. An import "
+                    "receipt with a Consignment No receives the quantities of "
+                    "consignment %(consignments)s (its Invoice Qty.), and Update "
+                    "Consignment has not been pressed yet.",
                     receipts=", ".join(pending.mapped("name")),
                     consignments=", ".join(pending.consignment_no.mapped("name")),
                 )
