@@ -118,6 +118,8 @@ class StockPicking(models.Model):
     valid_transfer_lines = fields.Boolean(readonly=True, store=False)
     validation = fields.Char()
     xxx = fields.Boolean(string="XXX")
+    # Smart button counts; computed in BugFix-Accounting, which defines the
+    # account.move link fields and loads after this module.
     create_from_transfer_1__account_move_count = fields.Integer(
         string="Create From Transfer count", store=False
     )
