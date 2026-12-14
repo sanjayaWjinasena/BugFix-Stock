@@ -106,7 +106,7 @@ if not valid_req_lines:
 
   
 
-dest_loc = env['stock.location'].search([('usage', '=', 'inventory'),('complete_name', '=', 'Virtual Locations/MJ')],limit=1)
+dest_loc = env.company.material_request_location_id
 
 if dest_loc:
 
@@ -164,11 +164,11 @@ if dest_loc:
 
   else:
 
-    raise UserError('There is no valid operation type has been setup.')  
+    raise UserError('Material request %s: no Delivery operation type goes from %s to %s, so the transfer cannot be created. In Inventory > Configuration > Operation Types, set a Delivery type with that Default Source Location and Default Destination Location, then press Create Transfer again.' % (record.name, record.warehouse.display_name or '(no Warehouse on the request)', dest_loc.display_name))
 
 else:
 
-  raise UserError('There is no valid Location has been setup.')  
+  raise UserError('Material request %s: no Material Request Issue Location is set for %s, so the transfer has no destination. Set it in Settings > Inventory > Jinasena > Material request issue location, then press Create Transfer again.' % (record.name, env.company.name))
 
 
 

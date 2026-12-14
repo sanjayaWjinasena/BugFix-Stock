@@ -105,7 +105,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = [
             [0, 0, {
@@ -122,9 +124,9 @@ if dev_term:
             }],
           ]
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Consignment %s: no Vendor Despatch Journal is set for %s, so its journal entry cannot be created. Set it in Settings > Purchase > Imports Ledger Setup > Vendor Despatch Journal, then try again.' % (record.name, company.name))
 
           vendor_despatch = env['account.move'].create({'created_from_consignment':record.id,'supplier_invoice_number':record.supplier_invoice_number,'journal_id':journal.id,'move_type':'entry','date':record.voucher_date,'line_ids':despatch_lines})
 
@@ -147,7 +149,7 @@ if dev_term:
           record['vendor_dispatch'] = True
           record['vendor_dispatch_exchange_rate'] = currency_rate.rate
         else:
-          raise UserError('There is no Valid Exchange Rate for the Consignmet Header Currency.')
+          raise UserError('Consignment %s: no Custom Exchange Rate of %s covers %s (the document date, or today when it is empty). Add a rate whose Start Date and End Date include that day in Purchase > Configuration > Imports Configurations > Custom Currency Rates, then try again.' % (record.name, record.accounting_currency_id.name, rate_day.strftime('%d/%m/%Y')))
       else:
         raise UserError('There is no Active Custom Currency is Setup for the Selected Consignment Header.')
   else:
@@ -1024,7 +1026,9 @@ if record.id:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Custom Cleared Date), today when it is empty
+        rate_day = record.custom_cleared_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = []
 
@@ -1059,9 +1063,9 @@ if record.id:
               'credit': (round(value_charge_c, 2) + round(value_duty_c, 2) + round(value_tax_c, 2)),
             }])
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Consignment %s: no Vendor Despatch Journal is set for %s, so its journal entry cannot be created. Set it in Settings > Purchase > Imports Ledger Setup > Vendor Despatch Journal, then try again.' % (record.name, company.name))
 
           custom_clearance = env['account.move'].create({'created_from_consignment_1':record.id,'supplier_invoice_number':record.supplier_invoice_number,'date':record.custom_cleared_date,'journal_id':journal.id,'move_type':'entry','line_ids':despatch_lines})
 
@@ -1091,7 +1095,7 @@ if record.id:
                     'context': False,
                     }
         else:
-          raise UserError('There is no Valid Exchange Rate for the Consignmet Header Currency.')
+          raise UserError('Consignment %s: no Custom Exchange Rate of %s covers %s (the document date, or today when it is empty). Add a rate whose Start Date and End Date include that day in Purchase > Configuration > Imports Configurations > Custom Currency Rates, then try again.' % (record.name, record.accounting_currency_id.name, rate_day.strftime('%d/%m/%Y')))
       else:
         raise UserError('There is no Active Custom Currency is Setup for the Selected Consignment Header.')
   else:
@@ -1173,7 +1177,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines = [
             [0, 0, {
@@ -1190,9 +1196,9 @@ if dev_term:
             }],
           ]
 
-          journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1)
+          journal = company.vendor_despatch_journal_id
           if not journal:
-             raise UserError('The required journal has not been setup. Process terminated.')
+             raise UserError('Consignment %s: no Vendor Despatch Journal is set for %s, so its journal entry cannot be created. Set it in Settings > Purchase > Imports Ledger Setup > Vendor Despatch Journal, then try again.' % (record.name, company.name))
 
           vendor_despatch = env['account.move'].create({'created_from_consignment':record.id,'supplier_invoice_number':record.supplier_invoice_number,'journal_id':journal.id,'move_type':'entry','date':record.voucher_date,'line_ids':despatch_lines})
 
@@ -1216,7 +1222,7 @@ if dev_term:
           record['vendor_dispatch'] = True
           record['vendor_dispatch_exchange_rate'] = currency_rate.rate
         else:
-          raise UserError('There is no Valid Exchange Rate for the Consignmet Header Currency.')
+          raise UserError('Consignment %s: no Custom Exchange Rate of %s covers %s (the document date, or today when it is empty). Add a rate whose Start Date and End Date include that day in Purchase > Configuration > Imports Configurations > Custom Currency Rates, then try again.' % (record.name, record.accounting_currency_id.name, rate_day.strftime('%d/%m/%Y')))
       else:
         raise UserError('There is no Active Custom Currency is Setup for the Selected Consignment Header.')
   else:
@@ -1495,7 +1501,9 @@ if dev_term:
     else:
       custom_currency = env['custom_currency'].search([('accounting_currency_id', '=', record.accounting_currency_id.id),('accounting_active', '=', True)],limit=1)
       if custom_currency:
-        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', datetime.datetime.now().date()),('end_date', '>=', datetime.datetime.now().date())],order='start_date desc',limit=1)
+        # rate valid on the document date (Vendor Dispatch Voucher Date), today when it is empty
+        rate_day = record.voucher_date or datetime.date.today()
+        currency_rate = env['custom_currency_rate'].search([('custom_currency_id', '=', custom_currency.id),('start_date', '<=', rate_day),('end_date', '>=', rate_day)],order='start_date desc',limit=1)
         if currency_rate:
           despatch_lines=[]
           despatch_lines.append([0,0,{
@@ -1532,7 +1540,7 @@ if dev_term:
           record['vendor_dispatch'] = True
           record['vendor_dispatch_exchange_rate'] = currency_rate.rate
         else:
-          raise UserError('There is no Valid Exchange Rate for the Consignmet Header Currency.')
+          raise UserError('Consignment %s: no Custom Exchange Rate of %s covers %s (the document date, or today when it is empty). Add a rate whose Start Date and End Date include that day in Purchase > Configuration > Imports Configurations > Custom Currency Rates, then try again.' % (record.name, record.accounting_currency_id.name, rate_day.strftime('%d/%m/%Y')))
       else:
         raise UserError('There is no Active Custom Currency is Setup for the Selected Consignment Header.')
   else:

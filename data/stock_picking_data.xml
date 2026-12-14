@@ -208,10 +208,7 @@
   company_id = env.context.get('allowed_company_ids', [env.user.company_id.id])[0]
   company = env['res.company'].browse(company_id)
   
-  if company.id == 1:
-    opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Returns')],limit=1)
-  else:
-    opt_type = env['stock.picking.type'].search([('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming'),('name', '=', 'Receipts')],limit=1)
+  opt_type = env['stock.picking.type'].search([('id', 'in', company.repair_return_picking_type_ids.ids),('default_location_dest_id', '=', record.return_receipt_location.id),('code', '=', 'incoming')],limit=1)
   
   if opt_type:
     record['picking_type_id'] = opt_type.id
@@ -348,23 +345,27 @@
   done = 0  
   select = 0
   
-  for po_line in record.move_ids_without_package:
-    con_line_2 = env['consignment_line'].search([('consignment_header_id', '=', record.consignment_no.id), ('accounting_purchase_id', '=', record.purchase_id.id), ('product_id', '=', po_line.product_id.id), ('invoice_qty', '<=', po_line.product_uom_qty), ('purchase_line_id', '=', po_line.purchase_line_id.id)],limit=1)
+  # Odoo 17: the done quantity is quantity + picked (quantity_done was removed).
+  # Bug sheet Imports row 40: stock.picking._jin_apply_consignment_quantities sets the
+  # consignment's Invoice Qty. on the matching lines and 0 / not picked on the others
+  # (they go to a backorder); it is also run when the Consignment No is chosen.
+  matched = record._jin_apply_consignment_quantities()
+  for po_line, con_line_2 in matched.items():
     if con_line_2:
       select += 1
-      # Odoo 17: the done quantity is quantity + picked (quantity_done was removed)
-      po_line.write({'quantity':con_line_2.invoice_qty, 'picked': True})
       con_line_2.write({'stock_move_id':po_line.id, 'delivery_remainder':(con_line_2.delivery_remainder - con_line_2.invoice_qty)})
 
   for po_line_count in record.move_ids_without_package:
     if po_line_count.picked and po_line_count.quantity > 0.0000:
       done += 1
       
-  if done == 0:
-    raise UserError('You have not recorded done quantities yet, Atleast one done quantity should be recorded to proceed.') 
-  
+  # lines without a consignment line were just set to 0: say that no line matched
+  # before saying that nothing is received
   if select == 0:
-    raise UserError('The Selected Consignment No is not linked with the Correct Items & Item Quantities in the Current PO.')
+    raise UserError('Receipt %s: none of its lines is in consignment %s. A line matches when the consignment has the same purchase order line and product with an Invoice Qty. not above the receipt line quantity. Check the Consignment No and the consignment lines, then press Update Consignment again.' % (record.name, record.consignment_no.name))
+
+  if done == 0:
+    raise UserError('Receipt %s: the matching lines of consignment %s have no Invoice Qty., so nothing would be received. Enter the Invoice Qty. on the consignment lines, then press Update Consignment again.' % (record.name, record.consignment_no.name))
 
   record['update_consignment'] = True]]></field>
   </record>
@@ -474,9 +475,9 @@
   con_header = env['consignment_header'].search([('id', '=', record.consignment_no.id)],limit=1)
   grand_total_amount = 0
   if con_header:
-    journal = env['account.journal'].search([('name', '=', 'Vendor Despatch'),('company_id', '=', company.id)], limit=1) 
+    journal = company.vendor_despatch_journal_id 
     if not journal:
-      raise UserError('The required journal has not been setup. Process terminated.')
+      raise UserError('Receipt %s: no Vendor Despatch Journal is set for %s, so the vendor despatch reversal cannot be posted. Set it in Settings > Purchase > Imports Ledger Setup > Vendor Despatch Journal, then try again.' % (record.name, company.name))
     
     if con_header.vendor_dispatch == True:
       grand_total_amount = total_amount * con_header.vendor_dispatch_exchange_rate
