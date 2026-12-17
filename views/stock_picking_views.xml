@@ -178,7 +178,7 @@
                 <field name="supplier_invoice_number" force_save="1" help="Invoice number of the supplier's invoice." invisible="purchase_id == False" readonly="(pr_type == 'Import') or (state == 'done')" required="purchase_id != False"/>
                 <field name="supplier_invoice_number_1" string="Supplier Invoice Number" invisible="1" required="purchase_id != False"/>
                 <field name="pr_type" string="PR Type" help="Whether the purchase is import or a local." invisible="(pr_type == False) or (pr_type == 'Local')"/>
-                <field name="consignment_no" string="Consignment No" domain="[('status', '=', 'Done')]" help="Consignment number." invisible="(pr_type == False) or (pr_type == 'Local')" readonly="update_consignment == True" required="pr_type == 'Import'"/>
+                <field name="consignment_no" string="Consignment No" domain="[('status', '=', 'Done'), ('consignment_line_ids.accounting_purchase_id', '=', purchase_id)]" help="Consignment number: only the Done consignments that have lines of this receipt's purchase order." invisible="(pr_type == False) or (pr_type == 'Local')" readonly="update_consignment == True" required="pr_type == 'Import'"/>
                 <field name="custom_clearance_no" string="Custom Clearance No" help="Custom Clearance Number." invisible="(pr_type == False) or (pr_type == 'Local')"/>
                 <field name="update_consignment" string="Update Consignment" invisible="1"/>
               </xpath>

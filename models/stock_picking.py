@@ -195,8 +195,26 @@ class StockPicking(models.Model):
     @api.onchange("consignment_no")
     def _onchange_consignment_no_quantities(self):
         for picking in self:
-            if picking.pr_type == "Import" and picking.state not in ("done", "cancel"):
-                picking._jin_apply_consignment_quantities()
+            if picking.pr_type != "Import" or picking.state in ("done", "cancel"):
+                continue
+            matched = picking._jin_apply_consignment_quantities()
+            if picking.consignment_no and matched and not any(matched.values()):
+                # Bug sheet Imports row 40: a consignment of another purchase order (or
+                # with other products / larger quantities) matches no line; say so
+                # instead of silently setting every line to 0.
+                return {
+                    "warning": {
+                        "title": _("Consignment does not match this receipt"),
+                        "message": _(
+                            "Consignment %(consignment)s has no line for purchase "
+                            "order %(order)s with these products (Invoice Qty. not "
+                            "above the demand), so every line was set to 0. Choose "
+                            "this purchase order's consignment.",
+                            consignment=picking.consignment_no.display_name,
+                            order=picking.purchase_id.display_name or "-",
+                        ),
+                    }
+                }
 
     def _jin_needs_consignment_update(self):
         """An import receipt with a Consignment No that was not updated with it."""
