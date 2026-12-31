@@ -11,7 +11,12 @@ class StockPicking(models.Model):
     budget_created = fields.Boolean(readonly=True)
     cancelled = fields.Boolean(readonly=True)
     cash_full_payment_made = fields.Boolean(readonly=True, store=False)
-    consignment_no = fields.Many2one("consignment_header")
+    # Bug sheet Imports row 43: a backorder receipt is the next shipment, so it does
+    # not take over the consignment of the shipment received before (it gets its
+    # own consignment: Copy PO Lines offers the balance). The Studio automation
+    # "IMP - Update Consignment - Partial GRN" cleared these on create; it was
+    # inactive, so backorders were received under the first consignment.
+    consignment_no = fields.Many2one("consignment_header", copy=False)
     created_from_help_ticket = fields.Many2one(
         "helpdesk.ticket", string="Created from Help Ticket"
     )
@@ -111,7 +116,7 @@ class StockPicking(models.Model):
         related="picking_type_id.code",
         store=True,
     )
-    update_consignment = fields.Boolean()
+    update_consignment = fields.Boolean(copy=False)
     user_location_validation = fields.Boolean(readonly=True, store=False)
     user_location_validation_2 = fields.Boolean()
     valid_factory_repair = fields.Boolean(readonly=True, store=False)
@@ -217,18 +222,29 @@ class StockPicking(models.Model):
                 }
 
     def _jin_needs_consignment_update(self):
-        """An import receipt with a Consignment No that was not updated with it."""
+        """An import receipt not updated with its consignment (also one with no
+        Consignment No yet, e.g. the backorder of a partly received import)."""
         self.ensure_one()
         return (
             self.pr_type == "Import"
             and self.picking_type_code == "incoming"
-            and self.consignment_no
             and not self.update_consignment
             and not self.return_id
         )
 
     def button_validate(self):
         pending = self.filtered(lambda p: p._jin_needs_consignment_update())
+        no_consignment = pending.filtered(lambda p: not p.consignment_no)
+        if no_consignment:
+            raise UserError(
+                _(
+                    "%(receipts)s: select the Consignment No of this shipment, press "
+                    "Update Consignment, then Validate. For the balance of a partly "
+                    "received purchase order, create a new consignment and add the "
+                    "balance with Copy PO Lines.",
+                    receipts=", ".join(no_consignment.mapped("name")),
+                )
+            )
         if pending:
             raise UserError(
                 _(
