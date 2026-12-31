@@ -175,6 +175,11 @@ class StockPicking(models.Model):
                         ("product_id", "=", move.product_id.id),
                         ("invoice_qty", "<=", move.product_uom_qty),
                         ("purchase_line_id", "=", move.purchase_line_id.id),
+                        # Bug sheet Imports row 44: a consignment line already
+                        # received (by a done receipt) is not received again
+                        "|",
+                        ("stock_move_id", "=", False),
+                        ("stock_move_id.state", "not in", ("done", "cancel")),
                     ],
                     limit=1,
                 )
